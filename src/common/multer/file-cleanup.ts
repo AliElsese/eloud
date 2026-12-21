@@ -1,5 +1,6 @@
 import { unlink } from 'node:fs/promises';
 import { join } from 'node:path';
+import { getUploadsRoot } from './multer-options.js';
 
 export async function removeUploadedFile(
   relativeUrlPath?: string | null,
@@ -8,8 +9,8 @@ export async function removeUploadedFile(
     return;
   }
 
-  const normalized = relativeUrlPath.replace(/^\/+/, '');
-  const fullPath = join(process.cwd(), normalized);
+  const relativeInsideUploads = relativeUrlPath.replace(/^\/uploads\/+/, '');
+  const fullPath = join(getUploadsRoot(), relativeInsideUploads);
 
   try {
     await unlink(fullPath);

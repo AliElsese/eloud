@@ -1,0 +1,9 @@
+node_modules
+.env
+.env.*.local
+uploads
+test
+postman
+coverage
+*.spec.ts
+*.tsbuildinfo
