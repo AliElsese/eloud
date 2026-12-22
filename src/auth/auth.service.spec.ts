@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { RoleOfSale } from '../users/enums/role-of-sale.enum.js';
+import { UserRole } from '../users/enums/user-role.enum.js';
 import type { UsersService } from '../users/users.service.js';
 import { AuthService } from './auth.service.js';
 
@@ -41,7 +42,8 @@ describe('AuthService', () => {
       fullname: 'Ahmed Ali',
       phone: '01012345678',
       salary: 5000,
-      roleOfSale: RoleOfSale.RETAIL_ONLY,
+      role: UserRole.ADMIN,
+      roleOfSale: RoleOfSale.WHOLESALE_AND_RETAIL,
       password: hashedPassword,
       avatar: null,
     });
@@ -54,7 +56,8 @@ describe('AuthService', () => {
     expect(jwtService.signAsync).toHaveBeenCalledWith({
       sub: '507f1f77bcf86cd799439011',
       phone: '01012345678',
-      roleOfSale: RoleOfSale.RETAIL_ONLY,
+      role: UserRole.ADMIN,
+      roleOfSale: RoleOfSale.WHOLESALE_AND_RETAIL,
     });
     expect(result).toEqual({
       accessToken: 'signed-jwt-token',
@@ -65,7 +68,8 @@ describe('AuthService', () => {
         fullname: 'Ahmed Ali',
         phone: '01012345678',
         salary: 5000,
-        roleOfSale: RoleOfSale.RETAIL_ONLY,
+        role: UserRole.ADMIN,
+        roleOfSale: RoleOfSale.WHOLESALE_AND_RETAIL,
         avatar: null,
       },
     });

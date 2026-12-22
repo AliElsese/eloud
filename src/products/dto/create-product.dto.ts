@@ -1,6 +1,7 @@
 import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
+  IsEnum,
   IsMongoId,
   IsNotEmpty,
   IsNumber,
@@ -10,6 +11,7 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
+import { ProductType } from '../enums/product-type.enum.js';
 
 function toBoolean(value: unknown): unknown {
   if (value === true || value === 'true') {
@@ -40,6 +42,11 @@ export class CreateProductDto {
 
   @IsMongoId({ message: 'brand must be a valid MongoDB ObjectId' })
   brand: string;
+
+  @IsEnum(ProductType, {
+    message: `type must be one of: ${Object.values(ProductType).join(', ')}`,
+  })
+  type: ProductType;
 
   @Type(() => Number)
   @IsNumber()

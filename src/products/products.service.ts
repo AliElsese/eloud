@@ -1,13 +1,16 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { isValidObjectId, type Model, Types } from 'mongoose';
+import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface.js';
 import { BrandsService } from '../brands/brands.service.js';
 import { removeUploadedFile } from '../common/multer/file-cleanup.js';
+import { UserRole } from '../users/enums/user-role.enum.js';
 import type { CreateProductDto } from './dto/create-product.dto.js';
 import type { QueryProductDto } from './dto/query-product.dto.js';
 import type { UpdateProductDto } from './dto/update-product.dto.js';
@@ -23,6 +26,7 @@ export class ProductsService {
 
   async create(
     createProductDto: CreateProductDto,
+    currentUser: JwtPayload,
     imgFile?: Express.Multer.File,
   ) {
     const uploadedPath = imgFile
@@ -47,14 +51,20 @@ export class ProductsService {
         throw new ConflictException('A product with this code already exists');
       }
 
+      const isPublished =
+        currentUser.role === UserRole.ADMIN
+          ? (createProductDto.isPublished ?? true)
+          : false;
+
       const createdProduct = await this.productModel.create({
         name: createProductDto.name.trim(),
         img,
         code: trimmedCode,
         brand: new Types.ObjectId(createProductDto.brand),
+        type: createProductDto.type,
         priceOut: createProductDto.priceOut,
         priceIn: createProductDto.priceIn,
-        isPublished: createProductDto.isPublished ?? true,
+        isPublished,
       });
 
       return await this.productModel
@@ -75,6 +85,10 @@ export class ProductsService {
 
     if (query?.brand) {
       filter.brand = new Types.ObjectId(query.brand);
+    }
+
+    if (query?.type) {
+      filter.type = query.type;
     }
 
     if (query?.isPublished !== undefined) {
@@ -115,6 +129,7 @@ export class ProductsService {
   async update(
     id: string,
     updateProductDto: UpdateProductDto,
+    currentUser: JwtPayload,
     imgFile?: Express.Multer.File,
   ) {
     const uploadedPath = imgFile
@@ -123,6 +138,15 @@ export class ProductsService {
 
     try {
       this.ensureValidId(id);
+
+      if (
+        currentUser.role !== UserRole.ADMIN &&
+        updateProductDto.isPublished !== undefined
+      ) {
+        throw new ForbiddenException(
+          'Only admins can change product publish status (isPublished)',
+        );
+      }
 
       const existingProduct = await this.productModel
         .findById(id)
@@ -160,6 +184,9 @@ export class ProductsService {
       }
       if (updateProductDto.brand !== undefined) {
         updatePayload.brand = new Types.ObjectId(updateProductDto.brand);
+      }
+      if (updateProductDto.type !== undefined) {
+        updatePayload.type = updateProductDto.type;
       }
       if (updateProductDto.priceOut !== undefined) {
         updatePayload.priceOut = updateProductDto.priceOut;

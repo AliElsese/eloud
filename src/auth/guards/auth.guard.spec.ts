@@ -3,6 +3,7 @@ import type { ConfigService } from '@nestjs/config';
 import type { Reflector } from '@nestjs/core';
 import type { JwtService } from '@nestjs/jwt';
 import { RoleOfSale } from '../../users/enums/role-of-sale.enum.js';
+import { UserRole } from '../../users/enums/user-role.enum.js';
 import type { AuthenticatedRequest } from '../interfaces/jwt-payload.interface.js';
 import { AuthGuard } from './auth.guard.js';
 
@@ -63,6 +64,7 @@ describe('AuthGuard', () => {
     const payload = {
       sub: '507f1f77bcf86cd799439011',
       phone: '01012345678',
+      role: UserRole.EMPLOYEE,
       roleOfSale: RoleOfSale.RETAIL_ONLY,
     };
     jwtService.verifyAsync.mockResolvedValue(payload);

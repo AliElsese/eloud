@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "e2c9ef33-b81b-4be2-90de-53e5e3a502a0",
     "name": "Eloud Backend API",
-    "description": "# Eloud Backend API Documentation\n\nComplete REST API documentation for **Eloud** built with NestJS, MongoDB (Mongoose), and custom JWT Authentication (without Passport).\n\n## Base URL\n- Default local URL: `{{baseUrl}}` = `http://localhost:3000`\n\n## Authentication\n- All endpoints (`Users`, `Brands`, `Products`, `/auth/me`) are protected globally by `AuthGuard` **except** endpoints decorated with `@Public()` (`GET /` and `POST /auth/login`).\n- Authenticate via **POST `/auth/login`** using `phone` and `password`.\n- The login request includes a **Post-response script** that automatically saves `accessToken` and `userId` into the collection variables.\n- Protected requests inherit **Bearer Token** auth (`Authorization: Bearer {{accessToken}}`) from the collection.\n\n## Common Error Format (NestJS Standard)\n```json\n{\n  \"message\": \"Error description or array of validation messages\",\n  \"error\": \"Unauthorized\",\n  \"statusCode\": 401\n}\n```\n\n## File Uploads\n- Allowed image MIME types: `image/jpeg`, `image/png`, `image/webp`, `image/gif`\n- Maximum file size: **5 MB**\n- Uploaded files are served statically from `/uploads/users/<filename>`, `/uploads/brands/<filename>`, and `/uploads/products/<filename>`.",
+    "description": "# Eloud Backend API Documentation\n\nComplete REST API documentation for **Eloud** built with NestJS, MongoDB (Mongoose), and custom JWT Authentication (without Passport).\n\n## Base URL\n- Default local URL: `{{baseUrl}}` = `http://localhost:3000`\n\n## Authentication\n- All endpoints (`Users`, `Brands`, `Products`, `/auth/me`) are protected globally by `AuthGuard` **except** endpoints decorated with `@Public()` (`GET /` and `POST /auth/login`).\n- Authenticate via **POST `/auth/login`** using `phone` and `password`.\n- The login request includes a **Post-response script** that automatically saves `accessToken` and `userId` into the collection variables.\n- Protected requests inherit **Bearer Token** auth (`Authorization: Bearer {{accessToken}}`) from the collection.\n\n## Common Error Format (NestJS Standard)\n```json\n{\n  \"message\": \"Error description or array of validation messages\",\n  \"error\": \"Unauthorized\",\n  \"statusCode\": 401\n}\n```\n\n## File Uploads\n- Allowed image MIME types: `image/jpeg`, `image/png`, `image/webp`, `image/gif`\n- Maximum file size: **5 MB**\n- Uploaded files are served statically from `/uploads/users/<filename>`, `/uploads/brands/<filename>`, and `/uploads/products/<filename>`.\n\n## Roles & Permissions\n- **`admin`**: Full access to all APIs (`Users`, `Brands`, `Products`). Automatically assigned `roleOfSale: \"wholesale_and_retail\"`.\n- **`employee`**:\n  - `Users`: No access (`403 Forbidden`).\n  - `Brands`: Can read (`GET /brands`, `GET /brands/:id`); cannot create/update/delete (`403 Forbidden`).\n  - `Products`: Can read all (`GET`), create (`POST` — always forced to `isPublished: false`), and update any field **except** `isPublished` (`403 Forbidden`). Cannot delete (`403 Forbidden`).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -184,7 +184,7 @@
                   "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"accessToken\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2NzY2YTFiMmMzZDRlNWY2MDcxODI5M2EiLCJwaG9uZSI6IjAxMDEyMzQ1Njc4Iiwicm9sZU9mU2FsZSI6InJldGFpbF9vbmx5IiwiaWF0IjoxNzM0NzgyNDAwLCJleHAiOjE3MzUzODcyMDB9.signature\",\n  \"tokenType\": \"Bearer\",\n  \"expiresIn\": \"7d\",\n  \"user\": {\n    \"_id\": \"6766a1b2c3d4e5f60718293a\",\n    \"fullname\": \"Ahmed Mohamed\",\n    \"phone\": \"01012345678\",\n    \"avatar\": \"/uploads/users/1734782400000-uuid.jpg\",\n    \"salary\": 6500,\n    \"roleOfSale\": \"retail_only\",\n    \"createdAt\": \"2026-12-21T10:00:00.000Z\",\n    \"updatedAt\": \"2026-12-21T10:00:00.000Z\",\n    \"__v\": 0\n  }\n}"
+              "body": "{\n  \"accessToken\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2NzY2YTFiMmMzZDRlNWY2MDcxODI5M2EiLCJwaG9uZSI6IjAxMDEyMzQ1Njc4Iiwicm9sZU9mU2FsZSI6InJldGFpbF9vbmx5IiwiaWF0IjoxNzM0NzgyNDAwLCJleHAiOjE3MzUzODcyMDB9.signature\",\n  \"tokenType\": \"Bearer\",\n  \"expiresIn\": \"7d\",\n  \"user\": {\n    \"_id\": \"6766a1b2c3d4e5f60718293a\",\n    \"fullname\": \"Ahmed Mohamed\",\n    \"phone\": \"01012345678\",\n    \"avatar\": \"/uploads/users/1734782400000-uuid.jpg\",\n    \"salary\": 6500,\n    \"role\": \"admin\",\n    \"roleOfSale\": \"wholesale_and_retail\",\n    \"createdAt\": \"2026-12-21T10:00:00.000Z\",\n    \"updatedAt\": \"2026-12-21T10:00:00.000Z\",\n    \"__v\": 0\n  }\n}"
             },
             {
               "name": "400 Bad Request - Validation Failed",
@@ -308,7 +308,7 @@
                   "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"_id\": \"6766a1b2c3d4e5f60718293a\",\n  \"fullname\": \"Ahmed Mohamed\",\n  \"phone\": \"01012345678\",\n  \"avatar\": \"/uploads/users/1734782400000-uuid.jpg\",\n  \"salary\": 6500,\n  \"roleOfSale\": \"retail_only\",\n  \"createdAt\": \"2026-12-21T10:00:00.000Z\",\n  \"updatedAt\": \"2026-12-21T10:00:00.000Z\",\n  \"__v\": 0\n}"
+              "body": "{\n  \"_id\": \"6766a1b2c3d4e5f60718293a\",\n  \"fullname\": \"Ahmed Mohamed\",\n  \"phone\": \"01012345678\",\n  \"avatar\": \"/uploads/users/1734782400000-uuid.jpg\",\n  \"salary\": 6500,\n  \"role\": \"admin\",\n  \"roleOfSale\": \"wholesale_and_retail\",\n  \"createdAt\": \"2026-12-21T10:00:00.000Z\",\n  \"updatedAt\": \"2026-12-21T10:00:00.000Z\",\n  \"__v\": 0\n}"
             },
             {
               "name": "401 Unauthorized - Missing Token",
@@ -407,7 +407,7 @@
     },
     {
       "name": "Users",
-      "description": "User management endpoints. **All endpoints require a valid Bearer JWT token.**",
+      "description": "User management endpoints. **Admin only (`@Roles(UserRole.ADMIN)`).** Employees receive `403 Forbidden`.",
       "item": [
         {
           "name": "Create User",
@@ -458,6 +458,12 @@
                   "description": "Required. 6 to 64 characters (hashed with bcrypt)."
                 },
                 {
+                  "key": "role",
+                  "value": "admin",
+                  "type": "text",
+                  "description": "Required. Enum: admin | employee. If admin, roleOfSale is automatically set to wholesale_and_retail."
+                },
+                {
                   "key": "roleOfSale",
                   "value": "retail_only",
                   "type": "text",
@@ -480,7 +486,7 @@
                 "users"
               ]
             },
-            "description": "### Create User\nCreates a new user with hashed password and optional avatar upload.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)\n- **Content-Type:** `multipart/form-data` (or `application/json` if not uploading a file)\n\n#### Fields\n| Field | Type | Required | Rules |\n| --- | --- | --- | --- |\n| `fullname` | string | Yes | 3–100 chars |\n| `phone` | string | Yes | Unique, 8–15 chars (`/^[0-9+\\-\\s]{8,15}$/`) |\n| `salary` | number | Yes | `>= 0` |\n| `password` | string | Yes | 6–64 chars |\n| `roleOfSale` | enum | Yes | `retail_only` or `wholesale_and_retail` |\n| `avatar` | file / string | No | Image file (`jpeg`, `png`, `webp`, `gif`, max 5 MB) or URL string |"
+            "description": "### Create User\nCreates a new user with hashed password and optional avatar upload.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)\n- **Content-Type:** `multipart/form-data` (or `application/json` if not uploading a file)\n\n#### Fields\n| Field | Type | Required | Rules |\n| --- | --- | --- | --- |\n| `fullname` | string | Yes | 3–100 chars |\n| `phone` | string | Yes | Unique, 8–15 chars (`/^[0-9+\\-\\s]{8,15}$/`) |\n| `salary` | number | Yes | `>= 0` |\n| `password` | string | Yes | 6–64 chars |\n| `roleOfSale` | enum | Yes | `retail_only` or `wholesale_and_retail` |\n| `avatar` | file / string | No | Image file (`jpeg`, `png`, `webp`, `gif`, max 5 MB) or URL string |\n- **Allowed Roles:** `admin` only (`403 Forbidden` for `employee`)\n- **`role`**: `admin` or `employee` (when `admin`, `roleOfSale` is automatically forced to `wholesale_and_retail`)."
           },
           "response": [
             {
@@ -542,7 +548,7 @@
                   "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"_id\": \"6766a1b2c3d4e5f60718293a\",\n  \"fullname\": \"Ahmed Mohamed\",\n  \"phone\": \"01012345678\",\n  \"avatar\": \"/uploads/users/1734782400000-uuid.jpg\",\n  \"salary\": 6500,\n  \"roleOfSale\": \"retail_only\",\n  \"createdAt\": \"2026-12-21T10:00:00.000Z\",\n  \"updatedAt\": \"2026-12-21T10:00:00.000Z\",\n  \"__v\": 0\n}"
+              "body": "{\n  \"_id\": \"6766a1b2c3d4e5f60718293a\",\n  \"fullname\": \"Ahmed Mohamed\",\n  \"phone\": \"01012345678\",\n  \"avatar\": \"/uploads/users/1734782400000-uuid.jpg\",\n  \"salary\": 6500,\n  \"role\": \"admin\",\n  \"roleOfSale\": \"wholesale_and_retail\",\n  \"createdAt\": \"2026-12-21T10:00:00.000Z\",\n  \"updatedAt\": \"2026-12-21T10:00:00.000Z\",\n  \"__v\": 0\n}"
             },
             {
               "name": "400 Bad Request - Validation Error",
@@ -662,6 +668,67 @@
                 }
               ],
               "body": "{\n  \"message\": \"A user with this phone already exists\",\n  \"error\": \"Conflict\",\n  \"statusCode\": 409\n}"
+            },
+            {
+              "name": "403 Forbidden - Admin Only",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "fullname",
+                      "value": "Ahmed Mohamed",
+                      "type": "text"
+                    },
+                    {
+                      "key": "phone",
+                      "value": "01012345678",
+                      "type": "text"
+                    },
+                    {
+                      "key": "salary",
+                      "value": "6500",
+                      "type": "text"
+                    },
+                    {
+                      "key": "password",
+                      "value": "secret123",
+                      "type": "text"
+                    },
+                    {
+                      "key": "roleOfSale",
+                      "value": "retail_only",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"You do not have permission to access this resource\",\n  \"error\": \"Forbidden\",\n  \"statusCode\": 403\n}"
             }
           ]
         },
@@ -679,7 +746,7 @@
                 "users"
               ]
             },
-            "description": "### Get All Users\nReturns all users sorted by `createdAt` descending (newest first). Passwords are never returned.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)"
+            "description": "### Get All Users\nReturns all users sorted by `createdAt` descending (newest first). Passwords are never returned.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)\n- **Allowed Roles:** `admin` only (`403 Forbidden` for `employee`)"
           },
           "response": [
             {
@@ -711,7 +778,7 @@
                   "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "[\n  {\n    \"_id\": \"6766a1b2c3d4e5f60718293a\",\n    \"fullname\": \"Ahmed Mohamed\",\n    \"phone\": \"01012345678\",\n    \"avatar\": \"/uploads/users/1734782400000-uuid.jpg\",\n    \"salary\": 6500,\n    \"roleOfSale\": \"retail_only\",\n    \"createdAt\": \"2026-12-21T10:00:00.000Z\",\n    \"updatedAt\": \"2026-12-21T10:00:00.000Z\",\n    \"__v\": 0\n  }\n]"
+              "body": "[\n  {\n    \"_id\": \"6766a1b2c3d4e5f60718293a\",\n    \"fullname\": \"Ahmed Mohamed\",\n    \"phone\": \"01012345678\",\n    \"avatar\": \"/uploads/users/1734782400000-uuid.jpg\",\n    \"salary\": 6500,\n    \"role\": \"admin\",\n    \"roleOfSale\": \"wholesale_and_retail\",\n    \"createdAt\": \"2026-12-21T10:00:00.000Z\",\n    \"updatedAt\": \"2026-12-21T10:00:00.000Z\",\n    \"__v\": 0\n  }\n]"
             },
             {
               "name": "401 Unauthorized - Missing Token",
@@ -738,6 +805,37 @@
                 }
               ],
               "body": "{\n  \"message\": \"Authorization token is required\",\n  \"error\": \"Unauthorized\",\n  \"statusCode\": 401\n}"
+            },
+            {
+              "name": "403 Forbidden - Admin Only",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"You do not have permission to access this resource\",\n  \"error\": \"Forbidden\",\n  \"statusCode\": 403\n}"
             }
           ]
         },
@@ -756,7 +854,7 @@
                 "{{userId}}"
               ]
             },
-            "description": "### Get User by ID\nFetches a single user by MongoDB ObjectId.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)\n- **Path Param:** `id` — valid MongoDB ObjectId"
+            "description": "### Get User by ID\nFetches a single user by MongoDB ObjectId.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)\n- **Path Param:** `id` — valid MongoDB ObjectId\n- **Allowed Roles:** `admin` only (`403 Forbidden` for `employee`)"
           },
           "response": [
             {
@@ -789,7 +887,7 @@
                   "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"_id\": \"6766a1b2c3d4e5f60718293a\",\n  \"fullname\": \"Ahmed Mohamed\",\n  \"phone\": \"01012345678\",\n  \"avatar\": \"/uploads/users/1734782400000-uuid.jpg\",\n  \"salary\": 6500,\n  \"roleOfSale\": \"retail_only\",\n  \"createdAt\": \"2026-12-21T10:00:00.000Z\",\n  \"updatedAt\": \"2026-12-21T10:00:00.000Z\",\n  \"__v\": 0\n}"
+              "body": "{\n  \"_id\": \"6766a1b2c3d4e5f60718293a\",\n  \"fullname\": \"Ahmed Mohamed\",\n  \"phone\": \"01012345678\",\n  \"avatar\": \"/uploads/users/1734782400000-uuid.jpg\",\n  \"salary\": 6500,\n  \"role\": \"admin\",\n  \"roleOfSale\": \"wholesale_and_retail\",\n  \"createdAt\": \"2026-12-21T10:00:00.000Z\",\n  \"updatedAt\": \"2026-12-21T10:00:00.000Z\",\n  \"__v\": 0\n}"
             },
             {
               "name": "400 Bad Request - Invalid ObjectId",
@@ -881,6 +979,38 @@
                 }
               ],
               "body": "{\n  \"message\": \"User with ID \\\"6766a1b2c3d4e5f607182999\\\" not found\",\n  \"error\": \"Not Found\",\n  \"statusCode\": 404\n}"
+            },
+            {
+              "name": "403 Forbidden - Admin Only",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/{{userId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{userId}}"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"You do not have permission to access this resource\",\n  \"error\": \"Forbidden\",\n  \"statusCode\": 403\n}"
             }
           ]
         },
@@ -903,6 +1033,13 @@
                   "value": "7500",
                   "type": "text",
                   "description": "Optional. Number >= 0."
+                },
+                {
+                  "key": "role",
+                  "value": "employee",
+                  "type": "text",
+                  "disabled": true,
+                  "description": "Optional. Enum: admin | employee. Changing role to admin forces roleOfSale=wholesale_and_retail."
                 },
                 {
                   "key": "roleOfSale",
@@ -943,7 +1080,7 @@
                 "{{userId}}"
               ]
             },
-            "description": "### Update User\nPartially updates a user. All fields are optional. Uploading a new `avatar` automatically deletes the previous avatar file from disk.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)"
+            "description": "### Update User\nPartially updates a user. All fields are optional. Uploading a new `avatar` automatically deletes the previous avatar file from disk.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)\n- **Allowed Roles:** `admin` only (`403 Forbidden` for `employee`)"
           },
           "response": [
             {
@@ -976,7 +1113,7 @@
                   "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"_id\": \"6766a1b2c3d4e5f60718293a\",\n  \"fullname\": \"Ahmed Mohamed Updated\",\n  \"phone\": \"01012345678\",\n  \"avatar\": \"/uploads/users/1734782400000-uuid.jpg\",\n  \"salary\": 7500,\n  \"roleOfSale\": \"wholesale_and_retail\",\n  \"createdAt\": \"2026-12-21T10:00:00.000Z\",\n  \"updatedAt\": \"2026-12-21T11:30:00.000Z\",\n  \"__v\": 0\n}"
+              "body": "{\n  \"_id\": \"6766a1b2c3d4e5f60718293a\",\n  \"fullname\": \"Ahmed Mohamed Updated\",\n  \"phone\": \"01012345678\",\n  \"avatar\": \"/uploads/users/1734782400000-uuid.jpg\",\n  \"salary\": 7500,\n  \"role\": \"admin\",\n  \"roleOfSale\": \"wholesale_and_retail\",\n  \"createdAt\": \"2026-12-21T10:00:00.000Z\",\n  \"updatedAt\": \"2026-12-21T11:30:00.000Z\",\n  \"__v\": 0\n}"
             },
             {
               "name": "400 Bad Request - Invalid ID",
@@ -1100,6 +1237,38 @@
                 }
               ],
               "body": "{\n  \"message\": \"A user with this phone already exists\",\n  \"error\": \"Conflict\",\n  \"statusCode\": 409\n}"
+            },
+            {
+              "name": "403 Forbidden - Admin Only",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/{{userId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{userId}}"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"You do not have permission to access this resource\",\n  \"error\": \"Forbidden\",\n  \"statusCode\": 403\n}"
             }
           ]
         },
@@ -1118,7 +1287,7 @@
                 "{{userId}}"
               ]
             },
-            "description": "### Delete User\nDeletes a user by ID and removes their uploaded avatar file if present.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)"
+            "description": "### Delete User\nDeletes a user by ID and removes their uploaded avatar file if present.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)\n- **Allowed Roles:** `admin` only (`403 Forbidden` for `employee`)"
           },
           "response": [
             {
@@ -1243,6 +1412,38 @@
                 }
               ],
               "body": "{\n  \"message\": \"User with ID \\\"6766a1b2c3d4e5f607182999\\\" not found\",\n  \"error\": \"Not Found\",\n  \"statusCode\": 404\n}"
+            },
+            {
+              "name": "403 Forbidden - Admin Only",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/{{userId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{userId}}"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"You do not have permission to access this resource\",\n  \"error\": \"Forbidden\",\n  \"statusCode\": 403\n}"
             }
           ]
         }
@@ -1250,7 +1451,7 @@
     },
     {
       "name": "Brands",
-      "description": "Brand management endpoints. **All endpoints require a valid Bearer JWT token.**",
+      "description": "Brand management endpoints. **`GET` is allowed for `admin` & `employee`. `POST`, `PATCH`, `DELETE` are `admin` only.**",
       "item": [
         {
           "name": "Create Brand",
@@ -1299,7 +1500,7 @@
                 "brands"
               ]
             },
-            "description": "### Create Brand\nCreates a new brand with a unique `name` and required `img` (either uploaded file or URL string).\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)\n- **Content-Type:** `multipart/form-data` (or `application/json` with `img` string)\n\n#### Fields\n| Field | Type | Required | Rules |\n| --- | --- | --- | --- |\n| `name` | string | Yes | Unique, 2–100 chars |\n| `img` | file / string | Yes | Image file (`jpeg`, `png`, `webp`, `gif`, max 5 MB) or URL string |"
+            "description": "### Create Brand\nCreates a new brand with a unique `name` and required `img` (either uploaded file or URL string).\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)\n- **Content-Type:** `multipart/form-data` (or `application/json` with `img` string)\n\n#### Fields\n| Field | Type | Required | Rules |\n| --- | --- | --- | --- |\n| `name` | string | Yes | Unique, 2–100 chars |\n| `img` | file / string | Yes | Image file (`jpeg`, `png`, `webp`, `gif`, max 5 MB) or URL string |\n- **Allowed Roles:** `admin` only (`403 Forbidden` for `employee`)"
           },
           "response": [
             {
@@ -1461,6 +1662,47 @@
                 }
               ],
               "body": "{\n  \"message\": \"A brand with this name already exists\",\n  \"error\": \"Conflict\",\n  \"statusCode\": 409\n}"
+            },
+            {
+              "name": "403 Forbidden - Admin Only",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "name",
+                      "value": "Al-Oud Royal",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/brands",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "brands"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"You do not have permission to access this resource\",\n  \"error\": \"Forbidden\",\n  \"statusCode\": 403\n}"
             }
           ]
         },
@@ -1478,7 +1720,7 @@
                 "brands"
               ]
             },
-            "description": "### Get All Brands\nReturns all brands sorted by `createdAt` descending.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)"
+            "description": "### Get All Brands\nReturns all brands sorted by `createdAt` descending.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)\n- **Allowed Roles:** `admin`, `employee`"
           },
           "response": [
             {
@@ -1555,7 +1797,7 @@
                 "{{brandId}}"
               ]
             },
-            "description": "### Get Brand by ID\nFetches a single brand by MongoDB ObjectId.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)"
+            "description": "### Get Brand by ID\nFetches a single brand by MongoDB ObjectId.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)\n- **Allowed Roles:** `admin`, `employee`"
           },
           "response": [
             {
@@ -1716,7 +1958,7 @@
                 "{{brandId}}"
               ]
             },
-            "description": "### Update Brand\nPartially updates a brand's `name` and/or `img`. Uploading a new image replaces and deletes the previous image file.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)"
+            "description": "### Update Brand\nPartially updates a brand's `name` and/or `img`. Uploading a new image replaces and deletes the previous image file.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)\n- **Allowed Roles:** `admin` only (`403 Forbidden` for `employee`)"
           },
           "response": [
             {
@@ -1873,6 +2115,38 @@
                 }
               ],
               "body": "{\n  \"message\": \"A brand with this name already exists\",\n  \"error\": \"Conflict\",\n  \"statusCode\": 409\n}"
+            },
+            {
+              "name": "403 Forbidden - Admin Only",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/brands/{{brandId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "brands",
+                    "{{brandId}}"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"You do not have permission to access this resource\",\n  \"error\": \"Forbidden\",\n  \"statusCode\": 403\n}"
             }
           ]
         },
@@ -1891,7 +2165,7 @@
                 "{{brandId}}"
               ]
             },
-            "description": "### Delete Brand\nDeletes a brand by ID and removes its uploaded image file from disk.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)"
+            "description": "### Delete Brand\nDeletes a brand by ID and removes its uploaded image file from disk.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)\n- **Allowed Roles:** `admin` only (`403 Forbidden` for `employee`)"
           },
           "response": [
             {
@@ -2016,6 +2290,38 @@
                 }
               ],
               "body": "{\n  \"message\": \"Brand with ID \\\"6766a1b2c3d4e5f607182999\\\" not found\",\n  \"error\": \"Not Found\",\n  \"statusCode\": 404\n}"
+            },
+            {
+              "name": "403 Forbidden - Admin Only",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/brands/{{brandId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "brands",
+                    "{{brandId}}"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"You do not have permission to access this resource\",\n  \"error\": \"Forbidden\",\n  \"statusCode\": 403\n}"
             }
           ]
         }
@@ -2023,7 +2329,7 @@
     },
     {
       "name": "Products",
-      "description": "Product management endpoints linked to Brands. **All endpoints require a valid Bearer JWT token.**",
+      "description": "Product management endpoints linked to Brands.\n- **`GET /products`, `GET /products/:id`**: `admin` & `employee` (both see all products).\n- **`POST /products`**: `admin` & `employee` (for `employee`, `isPublished` is always forced to `false`).\n- **`PATCH /products/:id`**: `admin` & `employee` (`employee` can edit all fields **except** `isPublished` -> `403 Forbidden`).\n- **`DELETE /products/:id`**: `admin` only (`403 Forbidden` for `employee`).",
       "item": [
         {
           "name": "Create Product",
@@ -2068,6 +2374,12 @@
                   "description": "Required. Valid existing Brand MongoDB ObjectId."
                 },
                 {
+                  "key": "type",
+                  "value": "per_unit",
+                  "type": "text",
+                  "description": "Required. Enum: per_unit | per_gram."
+                },
+                {
                   "key": "priceOut",
                   "value": "450",
                   "type": "text",
@@ -2102,7 +2414,7 @@
                 "products"
               ]
             },
-            "description": "### Create Product\nCreates a new product linked to an existing Brand and returns the product with `brand` populated (`name`, `img`).\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)\n- **Content-Type:** `multipart/form-data` (or `application/json` with `img` string)\n\n#### Fields\n| Field | Type | Required | Rules |\n| --- | --- | --- | --- |\n| `name` | string | Yes | 2–150 chars |\n| `code` | string | Yes | Unique, 2–64 chars |\n| `brand` | ObjectId | Yes | Must reference an existing Brand |\n| `priceOut` | number | Yes | `>= 0` |\n| `priceIn` | number | Yes | `>= 0` |\n| `isPublished` | boolean | No | Defaults to `true` |\n| `img` | file / string | Yes | Image file (`jpeg`, `png`, `webp`, `gif`, max 5 MB) or URL string |"
+            "description": "### Create Product\nCreates a new product linked to an existing Brand and returns the product with `brand` populated (`name`, `img`).\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)\n- **Content-Type:** `multipart/form-data` (or `application/json` with `img` string)\n\n#### Fields\n| Field | Type | Required | Rules |\n| --- | --- | --- | --- |\n| `name` | string | Yes | 2–150 chars |\n| `code` | string | Yes | Unique, 2–64 chars |\n| `brand` | ObjectId | Yes | Must reference an existing Brand |\n| `priceOut` | number | Yes | `>= 0` |\n| `priceIn` | number | Yes | `>= 0` |\n| `isPublished` | boolean | No | Defaults to `true` |\n| `img` | file / string | Yes | Image file (`jpeg`, `png`, `webp`, `gif`, max 5 MB) or URL string |\n- **Allowed Roles:** `admin`, `employee`\n- **`type`**: Required (`per_unit` or `per_gram`).\n- **Note:** When called by an `employee`, `isPublished` is always forced to `false` (even if `true` is sent)."
           },
           "response": [
             {
@@ -2169,7 +2481,73 @@
                   "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"_id\": \"6766a1b2c3d4e5f60718295c\",\n  \"name\": \"Royal Oud 100ml\",\n  \"img\": \"/uploads/products/1734782400000-uuid.png\",\n  \"code\": \"OUD-001\",\n  \"brand\": {\n    \"_id\": \"6766a1b2c3d4e5f60718294b\",\n    \"name\": \"Al-Oud Royal\",\n    \"img\": \"/uploads/brands/1734782400000-uuid.png\"\n  },\n  \"priceOut\": 450,\n  \"priceIn\": 250,\n  \"isPublished\": true,\n  \"createdAt\": \"2026-12-21T12:20:00.000Z\",\n  \"updatedAt\": \"2026-12-21T12:20:00.000Z\",\n  \"__v\": 0\n}"
+              "body": "{\n  \"_id\": \"6766a1b2c3d4e5f60718295c\",\n  \"name\": \"Royal Oud 100ml\",\n  \"img\": \"/uploads/products/1734782400000-uuid.png\",\n  \"code\": \"OUD-001\",\n  \"brand\": {\n    \"_id\": \"6766a1b2c3d4e5f60718294b\",\n    \"name\": \"Al-Oud Royal\",\n    \"img\": \"/uploads/brands/1734782400000-uuid.png\"\n  },\n  \"type\": \"per_unit\",\n  \"priceOut\": 450,\n  \"priceIn\": 250,\n  \"isPublished\": true,\n  \"createdAt\": \"2026-12-21T12:20:00.000Z\",\n  \"updatedAt\": \"2026-12-21T12:20:00.000Z\",\n  \"__v\": 0\n}"
+            },
+            {
+              "name": "201 Created - By Employee (isPublished forced to false)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "name",
+                      "value": "Royal Oud 100ml",
+                      "type": "text"
+                    },
+                    {
+                      "key": "code",
+                      "value": "OUD-001",
+                      "type": "text"
+                    },
+                    {
+                      "key": "brand",
+                      "value": "6766a1b2c3d4e5f60718294b",
+                      "type": "text"
+                    },
+                    {
+                      "key": "priceOut",
+                      "value": "450",
+                      "type": "text"
+                    },
+                    {
+                      "key": "priceIn",
+                      "value": "250",
+                      "type": "text"
+                    },
+                    {
+                      "key": "isPublished",
+                      "value": "true",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/products",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"_id\": \"6766a1b2c3d4e5f60718295c\",\n  \"name\": \"Royal Oud 100ml\",\n  \"img\": \"/uploads/products/1734782400000-uuid.png\",\n  \"code\": \"OUD-001\",\n  \"brand\": {\n    \"_id\": \"6766a1b2c3d4e5f60718294b\",\n    \"name\": \"Al-Oud Royal\",\n    \"img\": \"/uploads/brands/1734782400000-uuid.png\"\n  },\n  \"type\": \"per_gram\",\n  \"priceOut\": 450,\n  \"priceIn\": 250,\n  \"isPublished\": false,\n  \"createdAt\": \"2026-12-21T12:20:00.000Z\",\n  \"updatedAt\": \"2026-12-21T12:20:00.000Z\",\n  \"__v\": 0\n}"
             },
             {
               "name": "400 Bad Request - Missing Image",
@@ -2344,6 +2722,12 @@
                   "description": "Optional. Filter by Brand ObjectId."
                 },
                 {
+                  "key": "type",
+                  "value": "per_unit",
+                  "disabled": true,
+                  "description": "Optional. Filter by product type (per_unit | per_gram)."
+                },
+                {
                   "key": "isPublished",
                   "value": "true",
                   "disabled": true,
@@ -2357,7 +2741,7 @@
                 }
               ]
             },
-            "description": "### Get All Products\nReturns all products populated with `brand` (`name`, `img`), sorted by `createdAt` descending.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)\n\n#### Optional Query Parameters\n| Param | Type | Description |\n| --- | --- | --- |\n| `brand` | ObjectId | Filter products belonging to a specific brand |\n| `isPublished` | boolean | Filter by `true` or `false` |\n| `search` | string | Case-insensitive partial match on `name` or `code` |"
+            "description": "### Get All Products\nReturns all products populated with `brand` (`name`, `img`), sorted by `createdAt` descending.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)\n\n#### Optional Query Parameters\n| Param | Type | Description |\n| --- | --- | --- |\n| `brand` | ObjectId | Filter products belonging to a specific brand |\n| `isPublished` | boolean | Filter by `true` or `false` |\n| `search` | string | Case-insensitive partial match on `name` or `code` |\n- **Allowed Roles:** `admin`, `employee`\n- **`type` query param:** Filter by `per_unit` or `per_gram`."
           },
           "response": [
             {
@@ -2389,7 +2773,7 @@
                   "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "[\n  {\n    \"_id\": \"6766a1b2c3d4e5f60718295c\",\n    \"name\": \"Royal Oud 100ml\",\n    \"img\": \"/uploads/products/1734782400000-uuid.png\",\n    \"code\": \"OUD-001\",\n    \"brand\": {\n      \"_id\": \"6766a1b2c3d4e5f60718294b\",\n      \"name\": \"Al-Oud Royal\",\n      \"img\": \"/uploads/brands/1734782400000-uuid.png\"\n    },\n    \"priceOut\": 450,\n    \"priceIn\": 250,\n    \"isPublished\": true,\n    \"createdAt\": \"2026-12-21T12:20:00.000Z\",\n    \"updatedAt\": \"2026-12-21T12:20:00.000Z\",\n    \"__v\": 0\n  }\n]"
+              "body": "[\n  {\n    \"_id\": \"6766a1b2c3d4e5f60718295c\",\n    \"name\": \"Royal Oud 100ml\",\n    \"img\": \"/uploads/products/1734782400000-uuid.png\",\n    \"code\": \"OUD-001\",\n    \"brand\": {\n      \"_id\": \"6766a1b2c3d4e5f60718294b\",\n      \"name\": \"Al-Oud Royal\",\n      \"img\": \"/uploads/brands/1734782400000-uuid.png\"\n    },\n    \"type\": \"per_unit\",\n    \"priceOut\": 450,\n    \"priceIn\": 250,\n    \"isPublished\": true,\n    \"createdAt\": \"2026-12-21T12:20:00.000Z\",\n    \"updatedAt\": \"2026-12-21T12:20:00.000Z\",\n    \"__v\": 0\n  }\n]"
             },
             {
               "name": "400 Bad Request - Invalid Query Param",
@@ -2471,7 +2855,7 @@
                 "{{productId}}"
               ]
             },
-            "description": "### Get Product by ID\nFetches a single product by MongoDB ObjectId with populated `brand` details.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)"
+            "description": "### Get Product by ID\nFetches a single product by MongoDB ObjectId with populated `brand` details.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)\n- **Allowed Roles:** `admin`, `employee`"
           },
           "response": [
             {
@@ -2504,7 +2888,7 @@
                   "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"_id\": \"6766a1b2c3d4e5f60718295c\",\n  \"name\": \"Royal Oud 100ml\",\n  \"img\": \"/uploads/products/1734782400000-uuid.png\",\n  \"code\": \"OUD-001\",\n  \"brand\": {\n    \"_id\": \"6766a1b2c3d4e5f60718294b\",\n    \"name\": \"Al-Oud Royal\",\n    \"img\": \"/uploads/brands/1734782400000-uuid.png\"\n  },\n  \"priceOut\": 450,\n  \"priceIn\": 250,\n  \"isPublished\": true,\n  \"createdAt\": \"2026-12-21T12:20:00.000Z\",\n  \"updatedAt\": \"2026-12-21T12:20:00.000Z\",\n  \"__v\": 0\n}"
+              "body": "{\n  \"_id\": \"6766a1b2c3d4e5f60718295c\",\n  \"name\": \"Royal Oud 100ml\",\n  \"img\": \"/uploads/products/1734782400000-uuid.png\",\n  \"code\": \"OUD-001\",\n  \"brand\": {\n    \"_id\": \"6766a1b2c3d4e5f60718294b\",\n    \"name\": \"Al-Oud Royal\",\n    \"img\": \"/uploads/brands/1734782400000-uuid.png\"\n  },\n  \"type\": \"per_unit\",\n  \"priceOut\": 450,\n  \"priceIn\": 250,\n  \"isPublished\": true,\n  \"createdAt\": \"2026-12-21T12:20:00.000Z\",\n  \"updatedAt\": \"2026-12-21T12:20:00.000Z\",\n  \"__v\": 0\n}"
             },
             {
               "name": "400 Bad Request - Invalid Product ID",
@@ -2614,6 +2998,13 @@
                   "description": "Optional. 2 to 150 chars."
                 },
                 {
+                  "key": "type",
+                  "value": "per_gram",
+                  "type": "text",
+                  "disabled": true,
+                  "description": "Optional. Enum: per_unit | per_gram."
+                },
+                {
                   "key": "priceOut",
                   "value": "520",
                   "type": "text",
@@ -2664,7 +3055,7 @@
                 "{{productId}}"
               ]
             },
-            "description": "### Update Product\nPartially updates a product. All fields are optional. Uploading a new `img` automatically deletes the previous product image from disk.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)"
+            "description": "### Update Product\nPartially updates a product. All fields are optional. Uploading a new `img` automatically deletes the previous product image from disk.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)\n- **Allowed Roles:** `admin`, `employee`\n- **Important:** `employee` can update any field **except** `isPublished`. Attempting to pass `isPublished` as an `employee` returns `403 Forbidden`."
           },
           "response": [
             {
@@ -2697,7 +3088,7 @@
                   "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"_id\": \"6766a1b2c3d4e5f60718295c\",\n  \"name\": \"Royal Oud 100ml Limited Edition\",\n  \"img\": \"/uploads/products/1734782400000-uuid.png\",\n  \"code\": \"OUD-001\",\n  \"brand\": {\n    \"_id\": \"6766a1b2c3d4e5f60718294b\",\n    \"name\": \"Al-Oud Royal\",\n    \"img\": \"/uploads/brands/1734782400000-uuid.png\"\n  },\n  \"priceOut\": 520,\n  \"priceIn\": 280,\n  \"isPublished\": false,\n  \"createdAt\": \"2026-12-21T12:20:00.000Z\",\n  \"updatedAt\": \"2026-12-21T12:45:00.000Z\",\n  \"__v\": 0\n}"
+              "body": "{\n  \"_id\": \"6766a1b2c3d4e5f60718295c\",\n  \"name\": \"Royal Oud 100ml Limited Edition\",\n  \"img\": \"/uploads/products/1734782400000-uuid.png\",\n  \"code\": \"OUD-001\",\n  \"brand\": {\n    \"_id\": \"6766a1b2c3d4e5f60718294b\",\n    \"name\": \"Al-Oud Royal\",\n    \"img\": \"/uploads/brands/1734782400000-uuid.png\"\n  },\n  \"type\": \"per_unit\",\n  \"priceOut\": 520,\n  \"priceIn\": 280,\n  \"isPublished\": false,\n  \"createdAt\": \"2026-12-21T12:20:00.000Z\",\n  \"updatedAt\": \"2026-12-21T12:45:00.000Z\",\n  \"__v\": 0\n}"
             },
             {
               "name": "400 Bad Request - Invalid Product ID",
@@ -2821,6 +3212,38 @@
                 }
               ],
               "body": "{\n  \"message\": \"A product with this code already exists\",\n  \"error\": \"Conflict\",\n  \"statusCode\": 409\n}"
+            },
+            {
+              "name": "403 Forbidden - Employee Cannot Change isPublished",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/products/{{productId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "{{productId}}"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"Only admins can change product publish status (isPublished)\",\n  \"error\": \"Forbidden\",\n  \"statusCode\": 403\n}"
             }
           ]
         },
@@ -2839,7 +3262,7 @@
                 "{{productId}}"
               ]
             },
-            "description": "### Delete Product\nDeletes a product by ID and removes its uploaded image file from disk.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)"
+            "description": "### Delete Product\nDeletes a product by ID and removes its uploaded image file from disk.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)\n- **Allowed Roles:** `admin` only (`403 Forbidden` for `employee`)"
           },
           "response": [
             {
@@ -2964,6 +3387,38 @@
                 }
               ],
               "body": "{\n  \"message\": \"Product with ID \\\"6766a1b2c3d4e5f607182999\\\" not found\",\n  \"error\": \"Not Found\",\n  \"statusCode\": 404\n}"
+            },
+            {
+              "name": "403 Forbidden - Admin Only",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/products/{{productId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "{{productId}}"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"You do not have permission to access this resource\",\n  \"error\": \"Forbidden\",\n  \"statusCode\": 403\n}"
             }
           ]
         }

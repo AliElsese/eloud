@@ -2,6 +2,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
+import { UserRole } from '../users/enums/user-role.enum.js';
 import { UsersService } from '../users/users.service.js';
 import type { LoginDto } from './dto/login.dto.js';
 import type { JwtPayload } from './interfaces/jwt-payload.interface.js';
@@ -35,6 +36,7 @@ export class AuthService {
     const payload: JwtPayload = {
       sub: user._id.toString(),
       phone: user.phone,
+      role: user.role ?? UserRole.EMPLOYEE,
       roleOfSale: user.roleOfSale,
     };
 

@@ -1,6 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { type HydratedDocument, SchemaTypes, type Types } from 'mongoose';
 import { Brand } from '../../brands/schemas/brand.schema.js';
+import { ProductType } from '../enums/product-type.enum.js';
 
 export type ProductDocument = HydratedDocument<Product>;
 
@@ -22,6 +23,13 @@ export class Product {
     index: true,
   })
   brand: Types.ObjectId;
+
+  @Prop({
+    type: String,
+    enum: Object.values(ProductType),
+    required: true,
+  })
+  type: ProductType;
 
   @Prop({ required: true, min: 0 })
   priceOut: number;

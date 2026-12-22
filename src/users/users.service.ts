@@ -10,6 +10,8 @@ import { isValidObjectId, type Model } from 'mongoose';
 import { removeUploadedFile } from '../common/multer/file-cleanup.js';
 import type { CreateUserDto } from './dto/create-user.dto.js';
 import type { UpdateUserDto } from './dto/update-user.dto.js';
+import { RoleOfSale } from './enums/role-of-sale.enum.js';
+import { UserRole } from './enums/user-role.enum.js';
 import { User, type UserDocument } from './schemas/user.schema.js';
 
 const SALT_ROUNDS = 10;
@@ -40,11 +42,17 @@ export class UsersService {
         SALT_ROUNDS,
       );
 
+      const roleOfSale =
+        createUserDto.role === UserRole.ADMIN
+          ? RoleOfSale.WHOLESALE_AND_RETAIL
+          : createUserDto.roleOfSale!;
+
       const createdUser = await this.userModel.create({
         fullname: createUserDto.fullname,
         phone: createUserDto.phone,
         salary: createUserDto.salary,
-        roleOfSale: createUserDto.roleOfSale,
+        role: createUserDto.role,
+        roleOfSale,
         password: hashedPassword,
         avatar: uploadedPath ?? createUserDto.avatar ?? null,
       });
@@ -120,7 +128,15 @@ export class UsersService {
       if (updateUserDto.salary !== undefined) {
         updatePayload.salary = updateUserDto.salary;
       }
-      if (updateUserDto.roleOfSale !== undefined) {
+
+      const effectiveRole = updateUserDto.role ?? existingUser.role;
+      if (updateUserDto.role !== undefined) {
+        updatePayload.role = updateUserDto.role;
+      }
+
+      if (effectiveRole === UserRole.ADMIN) {
+        updatePayload.roleOfSale = RoleOfSale.WHOLESALE_AND_RETAIL;
+      } else if (updateUserDto.roleOfSale !== undefined) {
         updatePayload.roleOfSale = updateUserDto.roleOfSale;
       }
       if (updateUserDto.avatar !== undefined) {

@@ -9,8 +9,10 @@ import {
   MaxLength,
   Min,
   MinLength,
+  ValidateIf,
 } from 'class-validator';
 import { RoleOfSale } from '../enums/role-of-sale.enum.js';
+import { UserRole } from '../enums/user-role.enum.js';
 
 export class CreateUserDto {
   @IsString()
@@ -41,8 +43,14 @@ export class CreateUserDto {
   @MaxLength(64)
   password: string;
 
+  @IsEnum(UserRole, {
+    message: `role must be one of: ${Object.values(UserRole).join(', ')}`,
+  })
+  role: UserRole;
+
+  @ValidateIf((dto: CreateUserDto) => dto.role !== UserRole.ADMIN)
   @IsEnum(RoleOfSale, {
     message: `roleOfSale must be one of: ${Object.values(RoleOfSale).join(', ')}`,
   })
-  roleOfSale: RoleOfSale;
+  roleOfSale?: RoleOfSale;
 }
