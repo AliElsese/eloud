@@ -135,7 +135,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"phone\": \"01012345678\",\n  \"password\": \"secret123\"\n}"
+              "raw": "{\n  \"phone\": \"01008374632\",\n  \"password\": \"secret123\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/auth/login",
@@ -449,7 +449,7 @@
                   "key": "salary",
                   "value": "6500",
                   "type": "text",
-                  "description": "Required. Number >= 0."
+                  "description": "Optional for admin (defaults to null). Required for employee (number >= 0)."
                 },
                 {
                   "key": "password",
@@ -486,7 +486,7 @@
                 "users"
               ]
             },
-            "description": "### Create User\nCreates a new user with hashed password and optional avatar upload.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)\n- **Content-Type:** `multipart/form-data` (or `application/json` if not uploading a file)\n\n#### Fields\n| Field | Type | Required | Rules |\n| --- | --- | --- | --- |\n| `fullname` | string | Yes | 3–100 chars |\n| `phone` | string | Yes | Unique, 8–15 chars (`/^[0-9+\\-\\s]{8,15}$/`) |\n| `salary` | number | Yes | `>= 0` |\n| `password` | string | Yes | 6–64 chars |\n| `roleOfSale` | enum | Yes | `retail_only` or `wholesale_and_retail` |\n| `avatar` | file / string | No | Image file (`jpeg`, `png`, `webp`, `gif`, max 5 MB) or URL string |\n- **Allowed Roles:** `admin` only (`403 Forbidden` for `employee`)\n- **`role`**: `admin` or `employee` (when `admin`, `roleOfSale` is automatically forced to `wholesale_and_retail`)."
+            "description": "### Create User\nCreates a new user with hashed password and optional avatar upload.\n\n- **Auth Required:** Yes (`Bearer {{accessToken}}`)\n- **Content-Type:** `multipart/form-data` (or `application/json` if not uploading a file)\n\n#### Fields\n| Field | Type | Required | Rules |\n| --- | --- | --- | --- |\n| `fullname` | string | Yes | 3–100 chars |\n| `phone` | string | Yes | Unique, 8–15 chars (`/^[0-9+\\-\\s]{8,15}$/`) |\n| `salary` | number | Employee only | Optional for `admin` (defaults to `null`), required (`>= 0`) for `employee` |\n| `password` | string | Yes | 6–64 chars |\n| `roleOfSale` | enum | Yes | `retail_only` or `wholesale_and_retail` |\n| `avatar` | file / string | No | Image file (`jpeg`, `png`, `webp`, `gif`, max 5 MB) or URL string |\n- **Allowed Roles:** `admin` only (`403 Forbidden` for `employee`)\n- **`role`**: `admin` or `employee` (when `admin`, `roleOfSale` is automatically forced to `wholesale_and_retail`)."
           },
           "response": [
             {
@@ -1032,7 +1032,7 @@
                   "key": "salary",
                   "value": "7500",
                   "type": "text",
-                  "description": "Optional. Number >= 0."
+                  "description": "Optional for admin. Required if changing role from admin (with null salary) to employee."
                 },
                 {
                   "key": "role",

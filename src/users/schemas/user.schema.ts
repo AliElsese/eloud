@@ -16,8 +16,8 @@ export class User {
   @Prop({ type: String, required: false, default: null })
   avatar?: string | null;
 
-  @Prop({ required: true, min: 0 })
-  salary: number;
+  @Prop({ type: Number, required: false, min: 0, default: null })
+  salary?: number | null;
 
   @Prop({ required: true, select: false })
   password: string;

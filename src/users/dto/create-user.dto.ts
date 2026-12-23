@@ -1,4 +1,4 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsEnum,
   IsNotEmpty,
@@ -32,10 +32,17 @@ export class CreateUserDto {
   @IsString()
   avatar?: string;
 
+  @Transform(({ value }: { value: unknown }) =>
+    value === '' || value === null ? undefined : value,
+  )
+  @ValidateIf(
+    (dto: CreateUserDto) =>
+      dto.role !== UserRole.ADMIN || dto.salary !== undefined,
+  )
   @Type(() => Number)
   @IsNumber()
   @Min(0)
-  salary: number;
+  salary?: number;
 
   @IsString()
   @IsNotEmpty()

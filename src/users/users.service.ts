@@ -50,7 +50,7 @@ export class UsersService {
       const createdUser = await this.userModel.create({
         fullname: createUserDto.fullname,
         phone: createUserDto.phone,
-        salary: createUserDto.salary,
+        salary: createUserDto.salary ?? null,
         role: createUserDto.role,
         roleOfSale,
         password: hashedPassword,
@@ -125,10 +125,6 @@ export class UsersService {
       if (updateUserDto.phone !== undefined) {
         updatePayload.phone = updateUserDto.phone;
       }
-      if (updateUserDto.salary !== undefined) {
-        updatePayload.salary = updateUserDto.salary;
-      }
-
       const effectiveRole = updateUserDto.role ?? existingUser.role;
       if (updateUserDto.role !== undefined) {
         updatePayload.role = updateUserDto.role;
@@ -136,8 +132,21 @@ export class UsersService {
 
       if (effectiveRole === UserRole.ADMIN) {
         updatePayload.roleOfSale = RoleOfSale.WHOLESALE_AND_RETAIL;
-      } else if (updateUserDto.roleOfSale !== undefined) {
-        updatePayload.roleOfSale = updateUserDto.roleOfSale;
+        if (updateUserDto.salary !== undefined) {
+          updatePayload.salary = updateUserDto.salary;
+        }
+      } else {
+        if (updateUserDto.roleOfSale !== undefined) {
+          updatePayload.roleOfSale = updateUserDto.roleOfSale;
+        }
+        if (updateUserDto.salary !== undefined) {
+          updatePayload.salary = updateUserDto.salary;
+        } else if (
+          existingUser.salary === null ||
+          existingUser.salary === undefined
+        ) {
+          throw new BadRequestException('salary is required for employee role');
+        }
       }
       if (updateUserDto.avatar !== undefined) {
         updatePayload.avatar = updateUserDto.avatar;
